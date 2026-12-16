@@ -142,17 +142,24 @@ antes de pedir cualquier feature.
    - No tiene comando. Se activa pidiendo la feature tal cual, en la
      conversación normal — no hay nada que escribir con `/`.
 
-   **Desarrollo acompañado** — para una feature grande, con requisitos
-   todavía no tan claros, ideas por explorar, ambigüedad real, o cuando se
-   prefiere ir validando antes de que se escriba código. Es el mismo golden
-   path por debajo, pero en tres paradas donde el agente espera aprobación:
-   requisitos, diseño, tareas. Lo arranca el propio usuario, cuando lo
-   necesite, con estos comandos — cada uno espera la aprobación del anterior,
-   no se encadenan solos:
-   - `/spec-new` — escribe los requisitos.
-   - `/spec-design` — a partir de los requisitos aprobados, escribe el diseño.
-   - `/spec-tasks` — a partir del diseño aprobado, escribe la lista de tareas.
-   - `/spec-build` — ejecuta la lista de tareas aprobada.
+   **Desarrollo acompañado (specs)** — cuando se prefiere ver un plano y
+   aprobarlo antes de que se escriba código. Es el mismo golden path por
+   debajo. Lo arranca el propio usuario, cuando lo necesite; los comandos no se
+   encadenan solos:
+   - `/spec-explore` — si todavía no está claro qué se quiere: compara 2-3
+     opciones y recomienda camino, sin escribir nada.
+   - `/spec-plan` → `/spec-build` — feature mediana, o un cambio o un bug: un
+     solo plano (`plan.md`) y **una** aprobación.
+   - `/spec-new` → `/spec-design` → `/spec-tasks` → `/spec-build` — feature
+     grande o con mucha ambigüedad: requisitos, diseño y tareas, con **tres**
+     aprobaciones.
+   - `/spec-verify` — después de construir: una segunda opinión que comprueba
+     requisito por requisito.
+
+   Cuéntale también lo que cambia para él: los requisitos llevan prioridad
+   (P1 se construye y se prueba primero), la IA marca sus dudas y pregunta
+   como mucho 5 cosas, y hay una "Lista de control" en el plano que **solo él**
+   marca. `make specs` lista los planos con su estado.
 
 4. Menciona también, en una línea cada uno:
    - `/kiro-check` — lint + tipos + tests + migraciones pendientes.

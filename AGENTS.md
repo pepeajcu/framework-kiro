@@ -2,6 +2,9 @@
 
 Instructions for AI agents working in this repository. Claude Code, OpenCode,
 Codex and Cursor all read this file (Claude Code via `CLAUDE.md`, which imports it).
+The slash commands (`/spec-plan`, `/kiro-init`…) live in `.claude/commands/`;
+`make agents` mirrors them as skills in `.agents/skills/` for Codex (`$spec-plan`),
+OpenCode and Cursor. Edit the original, never the generated copy.
 
 **Read `PROJECT.md` before writing any code.** It holds the business domain:
 entities, rules, decisions already made. This file tells you *how* to build;
@@ -36,8 +39,12 @@ propose alternatives, do not spend tokens re-deriving it. Build features on top.
 
 ```bash
 make dev                    # run the app with hot reload
-make check                  # lint + types + css + design contract + archcheck + tests + migration drift
+make check                  # lint + types + css + design contract + archcheck + specs + tests + migration drift
 make archcheck              # the hard rules below, checked by machine (K1-K8, J1-J5)
+make spec-check [spec=007]  # specs in docs/specs/ (S1-S9); with spec=, strict
+make specs                  # list specs with type, state and progress
+make spec-new name=x [tipo=plan|completo|cambio]   # new spec folder from its template
+make agents                 # mirror .claude/commands/ into .agents/skills/ (after editing a command)
 make test                   # tests only
 make revision m="message"   # generate a migration from the models
 make migrate                # apply migrations
@@ -80,10 +87,14 @@ router → service → repository → model → Jinja template → HTML
 | `app/hypermedia.py` | HTMX error/success toasts (`toast_response`, `error_response`, `flash`) |
 
 **Reads may skip the service; writes may not (K4).**
-**Workflow by feature size:**
+**Workflow by feature size** (full guide: `docs/specs/README.md`, ADR-0025):
+- **Unclear idea:** `/spec-explore` compares 2-3 options and recommends a path; it writes nothing.
 - **Small feature:** follow `.claude/skills/kiro-feature/SKILL.md` directly (model → migration → repository → schema → service → router → template → test → `make check`).
-- **Medium feature:** use `/spec-plan` (`docs/specs/NNN-<slug>/plan.md`, single approval stop) → `/spec-build`.
+- **Medium feature, or a change/bug to existing behaviour:** `/spec-plan` (`docs/specs/NNN-<slug>/plan.md`, single approval stop; `tipo=cambio` template for changes) → `/spec-build`.
 - **Large / high-uncertainty feature:** `/spec-new` → `/spec-design` → `/spec-tasks` → `/spec-build`.
+- **After building:** `/spec-verify` — a fresh agent checks each requirement against code and tests.
+
+**Spec invariants:** templates live in `docs/specs/_plantillas/`. Requirements carry a priority (`R1 (P1)`) and the form `CUANDO … EL SISTEMA DEBE …`; doubts are marked `[ACLARAR: …]` (at most 5 questions). Tasks are test-first, grouped P1 first, each with `Cubre: Rn`. **Never tick the "Lista de control": it is the user's.** State goes `borrador → aprobada → construida`; `/spec-build` resumes at the first unchecked task, stops after P1 for the user to try it, and at the end writes the manual test and folds new entities, rules and decisions into `PROJECT.md`.
 
 ## Hard rules
 

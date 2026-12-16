@@ -78,9 +78,16 @@ pedir una feature a partir de ahí:
 
 - **Golden path directo** — para un cambio normal: lo pides tal cual y el
   agente sigue solo las 8 capas del golden path (`kiro-feature`).
-- **Desarrollo acompañado** — para una feature grande o con requisitos
-  ambiguos: `/spec-new` → `/spec-design` → `/spec-tasks` → `/spec-build`, cada
-  uno esperando tu aprobación antes de seguir al siguiente.
+- **Desarrollo acompañado (specs)** — el agente escribe primero un plano y
+  espera tu aprobación antes de programar:
+  - feature mediana, o un cambio o bug: `/spec-plan` → `/spec-build` (una
+    aprobación);
+  - feature grande o con requisitos ambiguos: `/spec-new` → `/spec-design` →
+    `/spec-tasks` → `/spec-build` (tres aprobaciones);
+  - si aún no sabes bien qué quieres, `/spec-explore` compara opciones sin
+    escribir nada, y al terminar `/spec-verify` da una segunda opinión.
+
+  Cómo son los planos, sus estados y `make specs`: [`docs/specs/README.md`](specs/README.md).
 
 Antes de pedir la primera, vale la pena leer `app/routers/notes.py` y sus
 capas (modelo, migración, repositorio, schema, servicio, plantillas, tests):

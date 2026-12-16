@@ -54,8 +54,10 @@ produzca código correcto sin que tengas que explicarle la arquitectura cada vez
 3. **`.claude/skills/`** — recetas paso a paso para las tareas habituales
    (añadir una feature, un componente, una migración).
 
-Para una feature normal basta con pedirla. Para algo grande, usa el flujo de
-especificación: `/spec-new`, `/spec-design`, `/spec-tasks`, `/spec-build`.
+Para una feature normal basta con pedirla. Para algo mediano (o un cambio o un
+bug), `/spec-plan` → `/spec-build`; para algo grande, `/spec-new` →
+`/spec-design` → `/spec-tasks` → `/spec-build`. Ver
+[`docs/specs/README.md`](docs/specs/README.md).
 
 ## Despliegue
 

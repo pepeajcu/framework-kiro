@@ -23,7 +23,7 @@ export PYTHONUTF8 := 1
 .DEFAULT_GOAL := help
 .PHONY: help dev up down logs ps shell migrate revision migrations-check seed \
 	css css-watch logo brand-colors font motion design design-build design-watch design-init \
-	design-set design-check design-propose design-apply design-reference design-brief-schema design-advise design-ux vendor-uupm archcheck lint format types test cov audit check strip-example upgrade clean
+	design-set design-check design-propose design-apply design-reference design-brief-schema design-advise design-ux vendor-uupm archcheck spec-check specs spec-new agents lint format types test cov audit check strip-example upgrade clean
 
 # --- Ayuda ------------------------------------------------------------------
 
@@ -164,8 +164,26 @@ format:  ## Formatear el código y ordenar imports
 archcheck:  ## Reglas de arquitectura de AGENTS.md (K1-K8, J1-J5); `make archcheck rules=1` las lista
 	uv run python -m scripts.archcheck $(if $(rules),--rules)
 
+# --- Specs (SDD) --------------------------------------------------------------
+# Los comandos /spec-* escriben las specs; esto es lo que una máquina puede
+# juzgar de ellas (ADR-0025). `make check` corre spec-check sobre todas: los
+# borradores solo tienen que estar bien formados.
+
+spec-check:  ## Comprobar las specs de docs/specs/ (S1-S9)  (make spec-check [spec=007] [rules=1])
+	uv run python -m scripts.specs check $(if $(spec),--spec "$(spec)") $(if $(rules),--rules)
+
+specs:  ## Listar las specs con su tipo, estado y avance
+	@uv run python -m scripts.specs list
+
+spec-new:  ## Crear una spec desde su plantilla  (make spec-new name=export-csv [tipo=plan|completo|cambio])
+	@test -n "$(name)" || (echo 'uso: make spec-new name=export-csv [tipo=plan|completo|cambio]' && exit 1)
+	uv run python -m scripts.specs new --name "$(name)" --tipo "$(or $(tipo),plan)"
+
+agents:  ## Copiar los comandos de .claude/commands/ como skills para Codex, OpenCode y Cursor
+	uv run python -m scripts.agents_sync
+
 types:  ## Comprobación estática de tipos (el sustituto del compilador)
-	uv run mypy app scripts/archcheck.py
+	uv run mypy app scripts/archcheck.py scripts/specs.py scripts/agents_sync.py
 
 test:  ## Correr la suite de tests
 	uv run pytest
@@ -183,8 +201,8 @@ audit:  ## Buscar vulnerabilidades conocidas en las dependencias
 # allow_defaults=1: un proyecto recién clonado todavía no tiene identidad (eso lo
 # resuelve /kiro-init y lo avisa el check), pero un contrato roto, un input.css
 # desfasado o una fuente que falta sí rompen.
-check:  ## Lint + tipos + css + diseño + arquitectura + tests + migraciones. Es lo que corre CI.
-	@$(MAKE) --no-print-directory lint types css archcheck test migrations-check
+check:  ## Lint + tipos + css + diseño + arquitectura + specs + tests + migraciones. Es lo que corre CI.
+	@$(MAKE) --no-print-directory lint types css archcheck spec-check test migrations-check
 	@$(MAKE) --no-print-directory design-check allow_defaults=1
 	@printf '\n  \033[1;32m\342\234\223 todo en orden\033[0m\n'
 

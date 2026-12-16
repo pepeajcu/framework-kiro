@@ -4,47 +4,48 @@ description: Start a formal spec for a large feature — writes requirements.md
 
 # Nueva especificación: $ARGUMENTS
 
-Estás abriendo una especificación formal. Esto es para features grandes; para un
-cambio normal usa la skill `kiro-feature` directamente y no gastes esta ceremonia.
+Estás abriendo una especificación formal. Esto es para features grandes o con
+mucha incertidumbre; para una mediana usa `/spec-plan`, y para un cambio normal la
+skill `kiro-feature` directamente. Si todavía no está claro qué se quiere, sugiere
+antes `/spec-explore`.
 
 ## Pasos
 
 1. Lee `PROJECT.md`. Si el dominio relevante no está descrito ahí, **pregunta al
-   usuario antes de continuar** — no inventes entidades ni reglas.
+   usuario antes de continuar**: no inventes entidades ni reglas.
 
-2. Elige el número: mira `docs/specs/` y usa el siguiente correlativo de tres
-   dígitos. Crea `docs/specs/NNN-<slug>/`.
+2. Crea la carpeta con su número y la plantilla:
 
-3. Escribe `requirements.md` con esta estructura:
+   ```bash
+   make spec-new name=<slug> tipo=completo
+   ```
 
-```markdown
-# NNN — <Título>
+   Deja `docs/specs/NNN-<slug>/requirements.md` a partir de
+   `docs/specs/_plantillas/requirements.md`. Rellénala siguiendo sus comentarios.
 
-## Problema
-Qué no se puede hacer hoy y a quién le duele. Sin solución todavía.
+3. Escribe los requisitos:
+   - Forma `CUANDO <situación>, EL SISTEMA DEBE <comportamiento observable>`, cada
+     uno **verificable**: si no se puede escribir un test que lo compruebe, está
+     mal redactado. "Debe ser rápido" no es un requisito; "debe responder en menos
+     de 300 ms con 10.000 registros" sí.
+   - Cada uno con **prioridad**: P1 (imprescindible: con solo los P1 la feature ya
+     sirve), P2 (importante), P3 (deseable). Al menos un P1.
+   - Rellena **Supuestos** (lo que diste por hecho sin que el usuario lo dijera) y
+     **Casos raros** (lista vacía, doble envío, sin permiso…, y qué debe pasar).
 
-## Requisitos
+4. **Aclara antes de seguir.** Donde falte información, escribe
+   `[ACLARAR: la pregunta]` en el sitio exacto. Después haz al usuario esas
+   preguntas, **como mucho 5**, concretas y con opciones cuando se pueda. Escribe
+   las respuestas en la spec y borra los marcadores. Lo que no se pueda decidir
+   todavía va a "Preguntas abiertas".
 
-### R1 — <nombre>
-CUANDO <situación>, EL SISTEMA DEBE <comportamiento observable>.
-- Criterio de aceptación verificable
-- Otro criterio
+5. Comprueba la spec en modo estricto y arregla lo que diga:
 
-### R2 — <nombre>
-...
+   ```bash
+   make spec-check spec=NNN
+   ```
 
-## Fuera de alcance
-Lo que esta spec explícitamente NO resuelve.
-
-## Preguntas abiertas
-Lo que hace falta decidir antes de diseñar. Si esta lista no está vacía,
-para aquí y pregúntaselas al usuario.
-```
-
-Escribe cada requisito de forma **verificable**: si no se puede escribir un test
-que lo compruebe, está mal redactado. "Debe ser rápido" no es un requisito;
-"debe responder en menos de 300 ms con 10.000 registros" sí.
-
-4. Muestra al usuario un resumen de los requisitos y las preguntas abiertas.
-   **No pases a diseño ni escribas código todavía.** Cuando el usuario apruebe,
-   continúa con `/spec-design`.
+6. Muestra al usuario un resumen: requisitos por prioridad, supuestos y casos
+   raros. Pídele que revise y **marque él** la "Lista de control": tú nunca marcas
+   esas casillas. **No pases a diseño ni escribas código todavía.** Cuando el
+   usuario apruebe, continúa con `/spec-design`.

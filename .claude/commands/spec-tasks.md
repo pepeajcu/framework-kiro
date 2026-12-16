@@ -8,30 +8,26 @@ description: Break an approved design into an ordered task list — writes tasks
 
 1. Lee `requirements.md` y `design.md` de la spec.
 
-2. Escribe `tasks.md` como una lista ordenada de tareas ejecutables:
+2. Escribe `tasks.md` desde `docs/specs/_plantillas/tasks.md`. Reglas al
+   trocear:
 
-```markdown
-# NNN — Tareas
+   - **Por prioridad:** primero todas las tareas de los requisitos P1 (sección
+     `## P1`), después P2 y P3. `/spec-build` se detiene al acabar las P1 para
+     que el usuario las pruebe.
+   - **Primero el test:** cada grupo empieza por una tarea que escribe los tests
+     de sus requisitos, y fallan (en rojo). Las capas siguientes los ponen en
+     verde.
+   - Dentro de cada grupo, una tarea por **capa**, en el orden del golden path:
+     modelo → migración → repositorio → schema → servicio → router → plantilla.
+   - Cada tarea nombra los **archivos concretos** que toca.
+   - Cada tarea cita **qué requisito cubre** (`Cubre: R1, R2`). Un requisito sin
+     tarea es un hueco; una tarea sin requisito es alcance inventado — quítala.
+   - Cada tarea dice **cómo se comprueba que está hecha** (`Hecho cuando:`), con
+     un comando cuando sea posible.
+   - La última tarea siempre es `make check`.
+   - Deja la sección "Prueba manual" vacía: la rellena `/spec-build`.
 
-- [ ] 1. <Tarea concreta>
-      Archivos: app/models/x.py, app/models/__init__.py
-      Cubre: R1
-      Hecho cuando: `make migrations-check` pasa
+3. Corre `make spec-check spec=NNN` (detecta requisitos sin tarea y tareas que
+   citan requisitos que no existen) y arregla lo que diga.
 
-- [ ] 2. <...>
-      Depende de: 1
-```
-
-Reglas al trocear:
-
-- Cada tarea toca **una capa**. Sigue el orden del golden path: modelo →
-  migración → repositorio → schema → servicio → router → plantilla → test.
-- Cada tarea nombra los **archivos concretos** que toca.
-- Cada tarea cita **qué requisito cubre**. Un requisito sin tarea es un hueco;
-  una tarea sin requisito es alcance inventado — quítala.
-- Cada tarea dice **cómo se comprueba que está hecha**, con un comando cuando
-  sea posible.
-- Los tests no son una tarea final aparte: van junto a la capa que prueban.
-- La última tarea siempre es `make check`.
-
-3. Muestra la lista al usuario. Cuando la apruebe, ejecútala con `/spec-build`.
+4. Muestra la lista al usuario. Cuando la apruebe, ejecútala con `/spec-build`.

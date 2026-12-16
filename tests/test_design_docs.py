@@ -189,6 +189,8 @@ DOCS_THAT_NAME_COMMANDS = [
     REPO / "DESIGN.md",
     REPO / "docs/getting-started.md",
     REPO / "docs/upgrading.md",
+    REPO / "docs/specs/README.md",
+    *sorted(COMMANDS.glob("spec-*.md")),
     REFERENCES / "type-pairings.md",
     REFERENCES / "archetypes.md",
     *(REFERENCES / p.reference for p in PRESETS.values() if p.reference not in VENDORED),

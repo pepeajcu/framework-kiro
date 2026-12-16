@@ -1,5 +1,5 @@
 ---
-description: Compact one-stop spec for medium features — writes plan.md (requirements + design + tasks) before /spec-build
+description: Compact one-stop spec for medium features or changes — writes plan.md (requirements + design + tasks) before /spec-build
 ---
 
 # Plan compacto de especificación: $ARGUMENTS
@@ -16,37 +16,41 @@ sola aprobación** antes de `/spec-build`.
    falta una decisión de dominio crítica, **pregunta al usuario antes de
    escribir el plan**.
 
-2. Elige el siguiente correlativo de tres dígitos en `docs/specs/` y crea
-   `docs/specs/NNN-<slug>/plan.md` con esta estructura:
+2. Decide la plantilla y crea la carpeta:
+   - **Feature nueva:** `make spec-new name=<slug>` (plantilla
+     `docs/specs/_plantillas/plan.md`).
+   - **Cambio a algo que ya existe, o un bug:** `make spec-new name=<slug> tipo=cambio`
+     (plantilla `cambio.md`). Empieza por "Comportamiento actual" (en un bug, cómo
+     reproducirlo) y "Comportamiento deseado". La tarea 1 es **siempre** un test
+     que reproduce el problema y falla, antes de tocar nada.
 
-```markdown
-# NNN — <Título>
+   Las dos dejan `docs/specs/NNN-<slug>/plan.md`. Rellénalo siguiendo sus
+   comentarios.
 
-## Problema
-Qué resuelve y para quién, en 2-4 frases.
+3. Al escribirlo:
+   - **Requisitos** en forma `CUANDO … EL SISTEMA DEBE …`, verificables, cada uno
+     con prioridad **P1/P2/P3** (P1 = imprescindible; al menos uno).
+   - **Supuestos** y **Casos raros**, aunque sea "Ninguno".
+   - **Tareas** en el orden del golden path, agrupadas por prioridad (todas las P1
+     primero). **Primero el test:** cada grupo empieza por una tarea que escribe
+     los tests de sus requisitos y fallan (en rojo); las capas siguientes los
+     ponen en verde. Cada tarea dice archivos, `Cubre: Rn` y `Hecho cuando:`. La
+     última es `make check`.
 
-## Requisitos verificables
-- **R1 — <Nombre>:** CUANDO <situación>, EL SISTEMA DEBE <comportamiento observable y testeable>.
-- **R2 — <Nombre>:** ...
+4. **Aclara antes de pedir aprobación.** Donde falte información, escribe
+   `[ACLARAR: la pregunta]`. Haz esas preguntas al usuario, **como mucho 5**,
+   concretas y con opciones cuando se pueda. Escribe las respuestas y borra los
+   marcadores.
 
-## Capas y reutilización
-- **Modelo / Migración:** tablas o columnas nuevas (`app/models/...`).
-- **Repositorio:** consultas necesarias (`app/repositories/...`).
-- **Schema / Servicio:** validaciones y reglas de negocio (`app/schemas/...`, `app/services/...`).
-- **Router / Plantillas:** rutas SSR y fragmentos HTMX (`app/routers/...`, `app/templates/...`).
-- **Reutilización:** qué piezas existentes se aprovechan.
-
-## Tareas (orden del Golden Path)
-- [ ] 1. <Tarea de modelo + migración> — Archivos: ... — Cubre: R1 — Hecho cuando: `make migrations-check`
-- [ ] 2. <Tarea de repositorio / schema / servicio> — Archivos: ... — Cubre: R1
-- [ ] 3. <Tarea de router + plantillas + `make css`> — Archivos: ... — Cubre: R1, R2
-- [ ] 4. <Tests de integración> — Archivos: `tests/test_...py` — Cubre: R1, R2
-- [ ] 5. Puerta de calidad completa — Hecho cuando: `make check` pasa en verde
-```
-
-3. Verifica que el plan cumple las reglas de `AGENTS.md` (SSR, SQL solo en
+5. Verifica que el plan cumple las reglas de `AGENTS.md` (SSR, SQL solo en
    repositorios, escrituras vía servicio, `OptionalUser`/`CurrentUser` en
-   páginas, CSRF en formularios POST).
+   páginas, CSRF en formularios POST), y compruébalo en modo estricto:
 
-4. Muestra el resumen al usuario y **espera su aprobación en esta única parada**.
-   Cuando apruebe, ejecuta con `/spec-build`.
+   ```bash
+   make spec-check spec=NNN
+   ```
+
+6. Muestra el resumen al usuario y pídele que **marque él** la "Lista de
+   control": tú nunca marcas esas casillas. **Espera su aprobación en esta única
+   parada.** Cuando apruebe, ejecuta con `/spec-build` (mejor en una sesión nueva
+   si esta ya va larga: el plano basta como contexto).

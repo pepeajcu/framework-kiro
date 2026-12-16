@@ -17,6 +17,40 @@ Siete fases (`docs/optimizacion/plan-v2.md`, ADR-0016 a ADR-0023). Las entradas 
 reciente a la más antigua. También corrige: `405` y `422` devuelven una página (o un toast)
 y no el JSON de Starlette.
 
+### SDD: specs validadas por máquina, con estado y para todos los agentes
+
+Análisis del flujo `/spec-*` frente a GitHub Spec Kit y OpenSpec
+(`docs/optimizacion/20261216-sdd-analisis-y-mejoras.md`, ADR-0025): no se adopta
+ninguno, se toman sus mejores ideas.
+
+#### Añadido
+- `[SEGURO]` `make spec-check` (`scripts/specs.py`, reglas S1-S9) dentro de `make check`:
+  formato de la carpeta y la cabecera, requisitos con prioridad y forma `CUANDO … DEBE …`,
+  cada requisito con su tarea, sin dudas abiertas al aprobar, sin tareas pendientes al
+  construir. Un borrador solo tiene que estar bien formado; `spec=NNN` comprueba en estricto.
+- `[SEGURO]` `make spec-new name=x [tipo=plan|completo|cambio]` y `make specs` (listado
+  con tipo, estado y avance).
+- `[SEGURO]` Plantillas en `docs/specs/_plantillas/` (`plan.md`, `cambio.md`,
+  `requirements.md`, `design.md`, `tasks.md`) con prioridades P1/P2/P3, Supuestos, Casos
+  raros, "Lista de control (la marca el usuario)" y Prueba manual.
+- `[SEGURO]` `/spec-explore` (comparar opciones sin escribir nada) y `/spec-verify`
+  (segunda opinión en un agente nuevo, requisito por requisito).
+- `[SEGURO]` `make agents` (`scripts/agents_sync.py`): copia los comandos de
+  `.claude/commands/` como skills en `.agents/skills/` para Codex, OpenCode y Cursor; un
+  test falla si el espejo se desfasa.
+
+#### Cambiado
+- `[SEGURO]` `/spec-new` y `/spec-plan`: marcan dudas con `[ACLARAR: …]` y preguntan como
+  mucho 5 cosas; `/spec-plan` cubre cambios y bugs (`tipo=cambio`, tarea 1 = test que
+  reproduce el problema). Tareas con el test primero y agrupadas por prioridad.
+- `[SEGURO]` `/spec-build`: retoma en la primera tarea sin marcar, no empieza sin la lista
+  de control marcada, se detiene tras lo P1, y al terminar escribe la prueba manual, vuelca
+  lo aprendido a `PROJECT.md` y pone la spec en `construida`.
+- `[MIGRACIÓN]` Una spec escrita con el formato anterior no pasa `make spec-check` hasta
+  añadirle `**Tipo:**`, `**Estado:**` y la prioridad de cada requisito (`R1 (P1)`).
+- `docs/specs/README.md`, `docs/getting-started.md`, `/kiro-init`, `AGENTS.md` y el README
+  del proyecto explican `/spec-plan` y el flujo nuevo.
+
 ### Despliegue: migraciones al arrancar y guía del 502
 
 Un primer despliegue en Dokploy dio 502 por tres causas a la vez (variables sin aplicar,
